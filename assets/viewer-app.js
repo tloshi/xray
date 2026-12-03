@@ -85,6 +85,7 @@ window.XR = window.XR || {};
       panel.pz.start(startNode(panel));
       panel.fitted = true;
     }
+    XR.review.mark(panel);
   }
 
   /** The node a flow begins at, so the first view opens on the start of the story. */
@@ -112,7 +113,7 @@ window.XR = window.XR || {};
   function stepTable(panel, rows) {
     const body = rows.map((r, k) => (r.type === "group"
       ? `<tr class="grp"><td colspan="4">${esc(r.text)}</td></tr>`
-      : `<tr class="clickable" data-step="${k}"><td class="num">${r.n}</td><td>${esc(r.from)} → ${esc(r.to)}</td>` +
+      : `<tr class="clickable" data-step="${k}" data-note-key="${esc(XR.review.keyOf(r.step))}"><td class="num">${r.n}</td><td>${esc(r.from)} → ${esc(r.to)}</td>` +
         `<td>${rich(r.step.label)}${r.step.what ? `<div style="color:var(--ink-3);font-size:12.5px">${rich(r.step.what)}</div>` : ""}</td>` +
         `<td class="dev-only">${r.step.tech ? `<span class="mono">${esc(r.step.tech)}</span><br>` : ""}${XR.refsInline(r.step.refs)}</td></tr>`
     )).join("");
@@ -236,6 +237,7 @@ window.XR = window.XR || {};
     el.querySelector("[data-link]").onclick = () => XR.copy(stepLink(panel, item));
     const drillBtn = el.querySelector("[data-drill]");
     if (drillBtn) drillBtn.onclick = () => { closeInspector(); clearHighlight(); activate(Number(drillBtn.dataset.drill)); };
+    XR.review.attach(el, item);
   }
 
   /** A link that reopens the page on this exact step. */
@@ -247,6 +249,7 @@ window.XR = window.XR || {};
 
   function closeInspector() {
     document.getElementById("inspector").classList.remove("open");
+    XR.review.closed();
     document.querySelectorAll("g.xr-sel").forEach((g) => g.classList.remove("xr-sel"));
   }
 
@@ -422,6 +425,7 @@ window.XR = window.XR || {};
     setLens(XR.store.get("xray-lens") || XR.meta.lens || "business");
     wireTopbar();
     XR.renderStatic();
+    XR.review.init();
     buildPanels();
     wireGlobal();
     XR.options.wireKeys();

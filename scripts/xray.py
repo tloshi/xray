@@ -37,11 +37,11 @@ import xray_report  # noqa: E402
 import xray_update  # noqa: E402
 import xray_usage  # noqa: E402
 
-SKILL_VERSION = "1.4"
+SKILL_VERSION = "1.5"
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 JS_FILES = ["viewer-i18n.js", "viewer-core.js", "viewer-diagrams.js", "viewer-panzoom.js",
-            "viewer-sections.js", "viewer-options.js", "viewer-app.js"]
+            "viewer-sections.js", "viewer-options.js", "viewer-review.js", "viewer-app.js"]
 MERMAID_CDN = "https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.min.js"
 VENDORED_MERMAID = ASSETS / "vendor" / "mermaid.min.js"
 BROWSERS = [
@@ -108,6 +108,20 @@ def verify_tests(doc: dict, tree: xray_refs.SourceTree, report: xray_schema.Repo
             files.setdefault(rel, tree.digest(rel))
 
 
+def review_notes(data_path: Path) -> tuple[dict | None, str]:
+    """Reviewers' notes exported from the page and placed next to its data: (steps, problem)."""
+    notes_path = data_path.with_name(xray_layout.stem(data_path) + xray_layout.NOTES_SUFFIX)
+    if not notes_path.is_file():
+        return None, ""
+    try:
+        steps = json.loads(notes_path.read_text(encoding="utf-8")).get("steps")
+    except (OSError, ValueError, AttributeError):
+        steps = None
+    if not isinstance(steps, dict) or not all(isinstance(rec, dict) for rec in steps.values()):
+        return None, f"{notes_path.name} is not a notes file exported from an X-ray page; it was left out"
+    return steps, ""
+
+
 def mermaid_tag(inline: str | None) -> str:
     source = Path(inline) if inline else (VENDORED_MERMAID if VENDORED_MERMAID.is_file() else None)
     if source is None:
@@ -151,6 +165,9 @@ def cmd_build(args: argparse.Namespace) -> int:
     if not args.no_verify:
         verify_tests(document, tree, report, stats.files)
     xray_layout.check(doc, data_path, root, sorted(stats.files), report)
+    notes, notes_problem = review_notes(data_path)
+    if notes_problem:
+        report.warn("notes", notes_problem)
 
     quiet = getattr(args, "quiet", False)
     if not quiet:
@@ -180,6 +197,8 @@ def cmd_build(args: argparse.Namespace) -> int:
         "files": stats.files,
         "warnings": len(report.warnings),
     }
+    if notes:
+        document["_notes"] = {"steps": notes}
     last_run = xray_usage.latest_for(data_path)
     if last_run and last_run.get("tokens"):
         document["_build"]["usage"] = {k: last_run.get(k) for k in ("tokens", "apiCalls", "models", "durationSeconds")}
@@ -200,6 +219,8 @@ def cmd_build(args: argparse.Namespace) -> int:
     if not quiet:
         say(f"\nBuilt {out_path}")
         say(f"  references: {verified}   files tracked: {len(stats.files)}   warnings: {len(report.warnings)}")
+        if notes:
+            say(f"  review notes: carried for {len(notes)} step(s)")
         if index:
             say(f"  index: {index[0]} ({index[1]} page{'' if index[1] == 1 else 's'})")
     return EXIT_OK
@@ -332,6 +353,14 @@ def cmd_outline(args: argparse.Namespace) -> int:
             say(f"\n== {key} ({len(doc[key])})")
             for c in doc[key]:
                 say(f"  - {_short(c.get('text') if isinstance(c, dict) else c, 130)}")
+    notes, _ = review_notes(Path(args.data).resolve())
+    if notes:
+        say(f"\n== review notes ({len(notes)} steps) — what reviewers said; not-correct and question first")
+        rank = {"wrong": 0, "question": 1, "": 2, "ok": 3}
+        for key in sorted(notes, key=lambda k: rank.get(notes[k].get("status") or "", 2)):
+            rec = notes[key]
+            said = " | ".join(_short(c.get("text"), 110) for c in rec.get("comments") or [] if isinstance(c, dict))
+            say(f"  [{(rec.get('status') or 'note'):<8}] {key:<30} {_short(rec.get('label'), 40):<40} {said}")
     return EXIT_OK
 
 

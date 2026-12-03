@@ -314,6 +314,46 @@ svg[id^="xr-svg"] .tech { font-family: var(--mono); font-size: 11px; opacity: .7
 .stage svg g.xr-node.xr-on > :is(rect, polygon, path, circle, ellipse, g) { filter: drop-shadow(0 0 7px var(--c-amber-bd)); }
 .stage svg g.xr-node.xr-sel > :is(rect, polygon, path, circle, ellipse) { stroke-width: 3.5px !important; }
 
+/* Review marks: a small badge on every step that has a verdict or a note. */
+.stage svg g.xr-mark { pointer-events: none; }
+/* !important because Mermaid styles every circle and text inside a node with an id selector. */
+.stage svg g.xr-mark circle { stroke: var(--surface) !important; stroke-width: 2px !important; }
+.stage svg g.xr-mark text { font: 700 11px/1 system-ui, sans-serif; fill: var(--surface) !important; stroke: none !important; }
+.stage svg g.xr-mark-ok circle { fill: var(--c-green-bd) !important; }
+.stage svg g.xr-mark-question circle { fill: var(--c-amber-bd) !important; }
+.stage svg g.xr-mark-wrong circle { fill: var(--c-rose-bd) !important; }
+.stage svg g.xr-mark-note circle { fill: var(--c-slate-bd) !important; }
+tr[data-note="ok"] > td:first-child { box-shadow: inset 3px 0 0 var(--c-green-bd); }
+tr[data-note="question"] > td:first-child { box-shadow: inset 3px 0 0 var(--c-amber-bd); }
+tr[data-note="wrong"] > td:first-child { box-shadow: inset 3px 0 0 var(--c-rose-bd); }
+tr[data-note="note"] > td:first-child { box-shadow: inset 3px 0 0 var(--c-slate-bd); }
+
+/* ---------- review notes ---------- */
+.rv { margin-top: 20px; padding-top: 4px; border-top: 1px solid var(--line); }
+.rv-status { display: flex; gap: 6px; flex-wrap: wrap; }
+.rv-btn {
+  border: 1px solid; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; opacity: .62;
+}
+.rv-btn:hover { opacity: .9; }
+.rv-btn[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px currentColor; }
+.rv-btn:focus-visible, .rv-del:focus-visible, .rv-input:focus-visible, .rv-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rv-meta { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; }
+.rv-comment { margin-top: 10px; padding: 8px 10px; border-radius: 9px; background: var(--surface-2); font-size: 13.5px; overflow-wrap: anywhere; }
+td .rv-comment:first-child { margin-top: 0; }
+.rv-del { border: 0; background: transparent; color: var(--ink-3); cursor: pointer; font-size: 11px; padding: 0 4px; }
+.rv-del:hover { color: var(--c-rose-bd); }
+.rv-input, .rv-name {
+  font: inherit; font-size: 13.5px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+}
+.rv-input { display: block; width: 100%; margin-top: 12px; resize: vertical; min-height: 64px; }
+.rv-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+.rv-name { flex: 1; min-width: 0; padding: 6px 10px; }
+.rv-progress { margin: 0 0 12px; font-weight: 600; }
+.rv-empty { color: var(--ink-3); margin: 0 0 12px; }
+.rv-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
 /* ---------- inspector ---------- */
 .inspector {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(410px, 94vw);
@@ -447,7 +487,7 @@ body[data-lens="business"] .dev-only { display: none !important; }
 }
 
 @media print {
-  .topbar .controls, .toolbar, .hint, .hl-bar, .walk-bar, .opts, .inspector, .tabs, .toast { display: none !important; }
+  .topbar .controls, .toolbar, .hint, .hl-bar, .walk-bar, .opts, .inspector, .tabs, .toast, .rv-actions { display: none !important; }
   .topbar { position: static; }
   .card { box-shadow: none; break-inside: avoid; }
   #diagrams { break-inside: auto; }

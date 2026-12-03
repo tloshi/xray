@@ -182,6 +182,11 @@ python3 <skill-dir>/scripts/xray.py check xrayDocs     # every page
 It lists the cited files that changed and the steps that cite them. Re-read
 only those functions, edit those steps in the data file, rebuild.
 
+A file `<x>.notes.json` next to the data holds what reviewers wrote on the
+page; the build carries it into the page and `outline` lists it. When asked to
+act on the review, re-check the steps marked *wrong* or *question* against the
+code first, and report for each one whether the page or the reviewer was right.
+
 ## Honesty
 
 - A step you concluded but did not see in code gets `"confidence":

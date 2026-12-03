@@ -19,7 +19,7 @@ working tree before the page is written.
 | **Troubleshooting** | start from a symptom; "Show on diagram" highlights the steps to inspect |
 | **Code findings** | defects noticed while tracing — an inverted condition, a swallowed error — each with its reference |
 | **Limits of this analysis** | what the checkout did not contain, stated at the top instead of hidden |
-| **Diagram options** | happy-path / problems / decisions focus, layout direction, step-by-step walkthrough with auto-play, legend filter, search, PNG and SVG export, full-screen, dark and light theme |
+| **Diagram options** | happy-path / problems / decisions focus, layout direction, step-by-step walkthrough with auto-play, review verdicts and notes on any step, legend filter, search, PNG and SVG export, full-screen, dark and light theme |
 | **For tickets** | "Copy for ticket" on any step gives a precise reference a developer can act on; "Copy link to step" deep-links to it |
 | **Trust** | references verified at build time; the page shows the commit it was built from; `check` reports when the cited code has changed |
 
@@ -206,6 +206,26 @@ Three habits keep it cheap:
 - **Ask for the depth you need.** Deep is several times the price of quick.
 - **Update, do not regenerate.** `xray.py check` names the steps whose code
   changed; re-tracing only those costs a fraction of a new run.
+
+## Reviewing a page together
+
+A page can be marked up while you go through it with the business side.
+Click a step and the panel on the right offers, below its explanation:
+
+- a **verdict**: Confirmed, Question or Not correct (keys 1, 2, 3);
+- **notes**: as many as you like, each with a name and the time.
+
+Steps with a verdict or a note get a badge on the diagram, and the page
+gains a *Review notes* section: how many steps have a verdict, every note,
+and a button that shows the step on the diagram. From there you can copy
+everything as text for a ticket or an e-mail, or export it as a file.
+
+Notes are kept in the browser they were written in and are sent nowhere. To
+share them, export the file (`<name>.notes.json`) and either import it into
+the page on another machine, or put it next to the page's data: the next
+`build` carries the notes into the page for everybody, and `outline` lists
+them, so the AI can be asked to re-check exactly the steps a reviewer
+doubted.
 
 ## Measuring and comparing runs
 

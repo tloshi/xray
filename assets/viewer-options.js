@@ -371,6 +371,7 @@ window.XR = window.XR || {};
     },
 
     stopWalk,
+    download,
 
     /** Called after the diagrams were drawn again (lens, theme, layout): the arrow mark must be put back. */
     afterRender() {

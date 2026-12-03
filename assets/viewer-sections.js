@@ -186,6 +186,9 @@ window.XR = window.XR || {};
     }).join("");
   }
 
+  /** The building blocks of a section, for parts of the viewer that add their own. */
+  XR.sectionKit = { card, table, showBtn };
+
   XR.renderStatic = function () {
     document.title = XR.meta.title ? `${XR.meta.title} · X-Ray` : document.title;
     document.querySelector(".doc-title").textContent = XR.meta.title || "";
@@ -193,7 +196,7 @@ window.XR = window.XR || {};
     document.getElementById("glance").innerHTML = glance();
     document.getElementById("top-sections").innerHTML = caveats() + generic("top");
     document.getElementById("bottom-sections").innerHTML =
-      troubleshooting() + findings() + switches() + generic("bottom") + dataPoints() + tests() + glossary() + openQuestions() + sources();
+      '<div id="review"></div>' + troubleshooting() + findings() + switches() + generic("bottom") + dataPoints() + tests() + glossary() + openQuestions() + sources();
     const spent = XR.build.usage;
     const fmt = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n || 0));
     const produced = spent && spent.tokens ? " " + t("produced_with", {

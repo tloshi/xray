@@ -23,6 +23,7 @@ from xray_schema import Report
 
 DEFAULT_OUT = "xrayDocs"
 DATA_SUFFIX = ".xray.json"
+NOTES_SUFFIX = ".notes.json"
 DATA_RE = re.compile(r'<script id="xray-data" type="application/json">(.*?)</script>', re.S)
 # A folder holding one of these is a module, package, app or service of its own.
 BUILD_FILES = ("build.gradle", "build.gradle.kts", "package.json", "project.json", "pom.xml", "go.mod",

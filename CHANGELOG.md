@@ -4,6 +4,16 @@ What each version of the skill changed. The version is `SKILL_VERSION` in
 `scripts/xray.py`; `xray.py --version` prints it, every page shows it in its
 footer and every run record stores it.
 
+## 1.5 — 2026-12-03
+
+- Review notes: any step can be given a verdict (Confirmed, Question, Not
+  correct) and notes, in the panel that opens when the step is clicked. Steps
+  with notes carry a badge on the diagram, and a Review notes section lists
+  them with progress, "show on diagram", copy as text, export and import.
+- Notes stay in the browser. An exported `<name>.notes.json` placed next to
+  the page's data is carried into the page by the next build and listed by
+  `outline`.
+
 ## 1.4 — 2026-11-24
 
 - Walk through can play by itself: a play/pause button and a speed control
